@@ -82,6 +82,7 @@ class HiRAG:
     entity_summary_to_max_tokens: int = 500
 
     # graph clustering
+    enable_leiden_clustering: bool = False
     graph_cluster_algorithm: str = "leiden"
     max_graph_cluster_size: int = 10
     graph_cluster_seed: int = 0xDEADBEEF
@@ -360,13 +361,18 @@ class HiRAG:
                 return
             self.chunk_entity_relation_graph = maybe_new_kg
             # ---------- update clusterings of graph
-            logger.info("\033[94m[Community Report]...\033[0m")
-            await self.chunk_entity_relation_graph.clustering(
-                self.graph_cluster_algorithm                    # use leiden
-            )
-            await generate_community_report(
-                self.community_reports, self.chunk_entity_relation_graph, asdict(self)
-            )
+            if self.enable_leiden_clustering:
+                logger.info("\033[94m[Community Report]...\033[0m")
+                await self.chunk_entity_relation_graph.clustering(
+                    self.graph_cluster_algorithm                    # use leiden
+                )
+                await generate_community_report(
+                    self.community_reports, self.chunk_entity_relation_graph, asdict(self)
+                )
+            else:
+                logger.info(
+                    "\033[93m[Skip Community Clustering] enable_leiden_clustering=False\033[0m"
+                )
 
             # ---------- commit upsertings and indexing
             await self.full_docs.upsert(new_docs)

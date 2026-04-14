@@ -1,5 +1,7 @@
-import os
+import argparse
 import logging
+from pathlib import Path
+
 import numpy as np
 import yaml
 from hirag import HiRAG, QueryParam
@@ -11,6 +13,22 @@ from hirag._utils import compute_args_hash
 # Load configuration from YAML file
 with open('config.yaml', 'r') as file:
     config = yaml.safe_load(file)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Run HiRAG search with a file from ./files")
+    parser.add_argument(
+        "file_name",
+        help="File name inside the repository files/ directory, for example demo.txt",
+    )
+    return parser.parse_args()
+
+
+def resolve_input_file(file_name: str) -> Path:
+    input_path = Path(__file__).resolve().parent / "files" / file_name
+    if not input_path.is_file():
+        raise FileNotFoundError(f"Input file not found: {input_path}")
+    return input_path
 
 # Extract configurations
 OPENAI_EMBEDDING_MODEL = config['openai']['embedding_model']
@@ -105,8 +123,11 @@ graph_func = HiRAG(working_dir=config['hirag']['working_dir'],
                       embedding_func_max_async=config['hirag']['embedding_func_max_async'],
                       enable_naive_rag=config['hirag']['enable_naive_rag'])
 
+args = parse_args()
+input_path = resolve_input_file(args.file_name)
+
 # comment this if the working directory has already been indexed
-with open("your .txt file path") as f:
+with open(input_path, "r", encoding="utf-8") as f:
     graph_func.insert(f.read())
 
 

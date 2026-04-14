@@ -52,6 +52,14 @@ print(graph_func.query("The question you want to ask?", param=QueryParam(mode="h
 
 Or if you want to employ HiRAG with DeepSeek, ChatGLM, or other third-party retrieval api, here are the examples in `./hi_Search_deepseek.py`, `./hi_Search_glm.py`, and `./hi_Search_openai.py`. The API keys and the LLM configurations can be set at `./config.yaml`.
 
+The entry scripts read documents from the repository `./files/` directory. Pass only the file name when running them, for example:
+
+```shell
+python hi_Search_openai.py your_context.txt
+python hi_Search_glm.py your_context.txt
+python hi_Search_deepseek.py your_context.txt
+```
+
 
 ## Evaluation
 

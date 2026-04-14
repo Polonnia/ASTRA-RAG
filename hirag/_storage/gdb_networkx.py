@@ -203,7 +203,22 @@ class NetworkXStorage(BaseGraphStorage):
         It uses the hierarchical_leiden function from the graspologic library
         The Leiden algorithm is used in the HiRAG.ainsert method
         """
-        graph = NetworkXStorage.stable_largest_connected_component(self._graph)
+        # Structure nodes are scaffold nodes from document hierarchy and should not be clustered.
+        eligible_nodes = [
+            node_id
+            for node_id, node_data in self._graph.nodes(data=True)
+            if str(node_data.get("entity_type", "")).strip('"').upper() != "STRUCTURE"
+        ]
+        if not eligible_nodes:
+            logger.info("Skip Leiden clustering: no eligible non-structure nodes found")
+            return
+
+        candidate_graph = self._graph.subgraph(eligible_nodes).copy()
+        if candidate_graph.number_of_nodes() == 0:
+            logger.info("Skip Leiden clustering: empty candidate graph")
+            return
+
+        graph = NetworkXStorage.stable_largest_connected_component(candidate_graph)
         community_mapping = hierarchical_leiden(
             graph,
             max_cluster_size=self.global_config["max_graph_cluster_size"],
@@ -212,6 +227,12 @@ class NetworkXStorage(BaseGraphStorage):
 
         node_communities: dict[str, list[dict[str, str]]] = defaultdict(list)
         __levels = defaultdict(set)
+
+        # Remove stale clustering tags from eligible nodes before assigning new results.
+        for node_id, node_data in self._graph.nodes(data=True):
+            if str(node_data.get("entity_type", "")).strip('"').upper() != "STRUCTURE":
+                node_data.pop("clusters", None)
+
         for partition in community_mapping:
             level_key = partition.level
             cluster_id = partition.cluster

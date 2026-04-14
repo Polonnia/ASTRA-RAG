@@ -220,70 +220,61 @@ For each pair of related entities, extract the following information:
 ######################
 Example 1:
 
-Entity_types: [person, technology, mission, organization, location]
+Entity_types: [concept, term, fact, rule, procedure, example, organization, event, location]
 Text:
-while Alex clenched his jaw, the buzz of frustration dull against the backdrop of Taylor's authoritarian certainty. It was this competitive undercurrent that kept him alert, the sense that his and Jordan's shared commitment to discovery was an unspoken rebellion against Cruz's narrowing vision of control and order.
-
-Then Taylor did something unexpected. They paused beside Jordan and, for a moment, observed the device with something akin to reverence. “If this tech can be understood..." Taylor said, their voice quieter, "It could change the game for us. For all of us.”
-
-The underlying dismissal earlier seemed to falter, replaced by a glimpse of reluctant respect for the gravity of what lay in their hands. Jordan looked up, and for a fleeting heartbeat, their eyes locked with Taylor's, a wordless clash of wills softening into an uneasy truce.
-
-It was a small transformation, barely perceptible, but one that Alex noted with an inward nod. They had all been brought here by different paths
+When a student opens a web page, the browser first asks DNS to translate www.example.edu into an IP address. The recursive resolver returns the answer, and then the client performs a TCP three-way handshake with the web server. After the connection is established, the browser sends an HTTP GET request and receives the HTML response. In the same chapter lab, students measure round-trip time and observe that a cached DNS response reduces startup delay.
 ################
 Output:
-("entity"{tuple_delimiter}"Alex"{tuple_delimiter}"person"{tuple_delimiter}"Alex is a character who experiences frustration and is observant of the dynamics among other characters."){record_delimiter}
-("entity"{tuple_delimiter}"Taylor"{tuple_delimiter}"person"{tuple_delimiter}"Taylor is portrayed with authoritarian certainty and shows a moment of reverence towards a device, indicating a change in perspective."){record_delimiter}
-("entity"{tuple_delimiter}"Jordan"{tuple_delimiter}"person"{tuple_delimiter}"Jordan shares a commitment to discovery and has a significant interaction with Taylor regarding a device."){record_delimiter}
-("entity"{tuple_delimiter}"Cruz"{tuple_delimiter}"person"{tuple_delimiter}"Cruz is associated with a vision of control and order, influencing the dynamics among other characters."){record_delimiter}
-("entity"{tuple_delimiter}"The Device"{tuple_delimiter}"technology"{tuple_delimiter}"The Device is central to the story, with potential game-changing implications, and is revered by Taylor."){record_delimiter}
-("relationship"{tuple_delimiter}"Alex"{tuple_delimiter}"Taylor"{tuple_delimiter}"Alex is affected by Taylor's authoritarian certainty and observes changes in Taylor's attitude towards the device."{tuple_delimiter}7){record_delimiter}
-("relationship"{tuple_delimiter}"Alex"{tuple_delimiter}"Jordan"{tuple_delimiter}"Alex and Jordan share a commitment to discovery, which contrasts with Cruz's vision."{tuple_delimiter}6){record_delimiter}
-("relationship"{tuple_delimiter}"Taylor"{tuple_delimiter}"Jordan"{tuple_delimiter}"Taylor and Jordan interact directly regarding the device, leading to a moment of mutual respect and an uneasy truce."{tuple_delimiter}8){record_delimiter}
-("relationship"{tuple_delimiter}"Jordan"{tuple_delimiter}"Cruz"{tuple_delimiter}"Jordan's commitment to discovery is in rebellion against Cruz's vision of control and order."{tuple_delimiter}5){record_delimiter}
-("relationship"{tuple_delimiter}"Taylor"{tuple_delimiter}"The Device"{tuple_delimiter}"Taylor shows reverence towards the device, indicating its importance and potential impact."{tuple_delimiter}9){completion_delimiter}
+("entity"{tuple_delimiter}"Application Layer"{tuple_delimiter}"concept"{tuple_delimiter}"The Application Layer provides network services directly to user applications such as browsers and mail clients."){record_delimiter}
+("entity"{tuple_delimiter}"DNS"{tuple_delimiter}"term"{tuple_delimiter}"DNS is the naming system that maps host names to IP addresses before end-to-end communication starts."){record_delimiter}
+("entity"{tuple_delimiter}"TCP Three-Way Handshake"{tuple_delimiter}"procedure"{tuple_delimiter}"The TCP Three-Way Handshake establishes a reliable transport connection before application data is exchanged."){record_delimiter}
+("entity"{tuple_delimiter}"HTTP GET"{tuple_delimiter}"example"{tuple_delimiter}"HTTP GET is an example request method used by a client to retrieve a web resource from a server."){record_delimiter}
+("entity"{tuple_delimiter}"Round-Trip Time"{tuple_delimiter}"fact"{tuple_delimiter}"Round-Trip Time is an observed delay metric measured between sending a request and receiving its response."){record_delimiter}
+("entity"{tuple_delimiter}"Recursive Resolver"{tuple_delimiter}"organization"{tuple_delimiter}"The Recursive Resolver is the network service component that queries DNS records on behalf of clients."){record_delimiter}
+("entity"{tuple_delimiter}"Page Load"{tuple_delimiter}"event"{tuple_delimiter}"Page Load is the end-user event that completes after name resolution, connection setup, and object retrieval."){record_delimiter}
+("relationship"{tuple_delimiter}"DNS"{tuple_delimiter}"Recursive Resolver"{tuple_delimiter}"The resolver performs DNS lookups and returns the IP address required by the client."{tuple_delimiter}9){record_delimiter}
+("relationship"{tuple_delimiter}"TCP Three-Way Handshake"{tuple_delimiter}"HTTP GET"{tuple_delimiter}"The HTTP GET request is sent after the transport connection is established by the handshake."{tuple_delimiter}9){record_delimiter}
+("relationship"{tuple_delimiter}"HTTP GET"{tuple_delimiter}"Page Load"{tuple_delimiter}"Fetching HTML with HTTP GET directly contributes to successful page loading."{tuple_delimiter}8){record_delimiter}
+("relationship"{tuple_delimiter}"Round-Trip Time"{tuple_delimiter}"Page Load"{tuple_delimiter}"Higher round-trip time increases startup delay and affects observed page load performance."{tuple_delimiter}8){completion_delimiter}
 #############################
 Example 2:
 
-Entity_types: [person, technology, mission, organization, location]
+Entity_types: [concept, term, fact, rule, procedure, example, event]
 Text:
-They were no longer mere operatives; they had become guardians of a threshold, keepers of a message from a realm beyond stars and stripes. This elevation in their mission could not be shackled by regulations and established protocols—it demanded a new perspective, a new resolve.
-
-Tension threaded through the dialogue of beeps and static as communications with Washington buzzed in the background. The team stood, a portentous air enveloping them. It was clear that the decisions they made in the ensuing hours could redefine humanity's place in the cosmos or condemn them to ignorance and potential peril.
-
-Their connection to the stars solidified, the group moved to address the crystallizing warning, shifting from passive recipients to active participants. Mercer's latter instincts gained precedence— the team's mandate had evolved, no longer solely to observe and report but to interact and prepare. A metamorphosis had begun, and Operation: Dulce hummed with the newfound frequency of their daring, a tone set not by the earthly
+In transport-layer experiments, TCP congestion control begins with Slow Start, where cwnd grows quickly after each ACK. When packet loss is detected by triple duplicate ACKs, the sender performs fast retransmit and enters congestion avoidance. The AIMD rule increases cwnd linearly during stable periods and cuts it after loss. Students compare this behavior with a fixed-rate UDP flow and record throughput changes over time.
 #############
 Output:
-("entity"{tuple_delimiter}"Washington"{tuple_delimiter}"location"{tuple_delimiter}"Washington is a location where communications are being received, indicating its importance in the decision-making process."){record_delimiter}
-("entity"{tuple_delimiter}"Operation: Dulce"{tuple_delimiter}"mission"{tuple_delimiter}"Operation: Dulce is described as a mission that has evolved to interact and prepare, indicating a significant shift in objectives and activities."){record_delimiter}
-("entity"{tuple_delimiter}"The team"{tuple_delimiter}"organization"{tuple_delimiter}"The team is portrayed as a group of individuals who have transitioned from passive observers to active participants in a mission, showing a dynamic change in their role."){record_delimiter}
-("relationship"{tuple_delimiter}"The team"{tuple_delimiter}"Washington"{tuple_delimiter}"The team receives communications from Washington, which influences their decision-making process."{tuple_delimiter}7){record_delimiter}
-("relationship"{tuple_delimiter}"The team"{tuple_delimiter}"Operation: Dulce"{tuple_delimiter}"The team is directly involved in Operation: Dulce, executing its evolved objectives and activities."{tuple_delimiter}9){completion_delimiter}
+("entity"{tuple_delimiter}"Congestion Control"{tuple_delimiter}"concept"{tuple_delimiter}"Congestion Control is the transport-layer mechanism that adapts sending rate to network conditions."){record_delimiter}
+("entity"{tuple_delimiter}"CWND"{tuple_delimiter}"term"{tuple_delimiter}"CWND is the congestion window variable that limits the amount of unacknowledged data in flight."){record_delimiter}
+("entity"{tuple_delimiter}"Slow Start"{tuple_delimiter}"procedure"{tuple_delimiter}"Slow Start is a startup procedure that rapidly increases CWND when ACKs are received."){record_delimiter}
+("entity"{tuple_delimiter}"AIMD"{tuple_delimiter}"rule"{tuple_delimiter}"AIMD is the additive-increase, multiplicative-decrease rule applied during congestion avoidance."){record_delimiter}
+("entity"{tuple_delimiter}"Triple Duplicate ACK"{tuple_delimiter}"event"{tuple_delimiter}"Triple Duplicate ACK is the event commonly used to infer packet loss without waiting for timeout."){record_delimiter}
+("entity"{tuple_delimiter}"UDP Constant-Rate Flow"{tuple_delimiter}"example"{tuple_delimiter}"UDP Constant-Rate Flow is an example baseline that does not perform TCP-style congestion control."){record_delimiter}
+("entity"{tuple_delimiter}"Throughput Drop After Loss"{tuple_delimiter}"fact"{tuple_delimiter}"Throughput typically drops after detected loss because the sender reduces its effective sending window."){record_delimiter}
+("relationship"{tuple_delimiter}"Slow Start"{tuple_delimiter}"CWND"{tuple_delimiter}"Slow Start increases CWND quickly at connection startup."{tuple_delimiter}9){record_delimiter}
+("relationship"{tuple_delimiter}"Triple Duplicate ACK"{tuple_delimiter}"AIMD"{tuple_delimiter}"Loss inferred by triple duplicate ACK triggers multiplicative decrease under AIMD behavior."{tuple_delimiter}8){record_delimiter}
+("relationship"{tuple_delimiter}"AIMD"{tuple_delimiter}"Congestion Control"{tuple_delimiter}"AIMD is a core rule used to implement transport-layer congestion control."{tuple_delimiter}9){record_delimiter}
+("relationship"{tuple_delimiter}"Triple Duplicate ACK"{tuple_delimiter}"Throughput Drop After Loss"{tuple_delimiter}"Detected loss events correlate with temporary throughput drops in measurements."{tuple_delimiter}8){completion_delimiter}
 #############################
 Example 3:
 
-Entity_types: [person, role, technology, organization, event, location, concept]
+Entity_types: [concept, term, fact, rule, procedure, organization, event, location]
 Text:
-their voice slicing through the buzz of activity. "Control may be an illusion when facing an intelligence that literally writes its own rules," they stated stoically, casting a watchful eye over the flurry of data.
-
-"It's like it's learning to communicate," offered Sam Rivera from a nearby interface, their youthful energy boding a mix of awe and anxiety. "This gives talking to strangers' a whole new meaning."
-
-Alex surveyed his team—each face a study in concentration, determination, and not a small measure of trepidation. "This might well be our first contact," he acknowledged, "And we need to be ready for whatever answers back."
-
-Together, they stood on the edge of the unknown, forging humanity's response to a message from the heavens. The ensuing silence was palpable—a collective introspection about their role in this grand cosmic play, one that could rewrite human history.
-
-The encrypted dialogue continued to unfold, its intricate patterns showing an almost uncanny anticipation
+In the network-layer chapter, OSPF runs Dijkstra's algorithm to compute shortest paths and installs next-hop entries in each forwarding table. Before sending an Ethernet frame on a LAN, a host uses ARP to resolve the destination MAC address. Routers decrement the TTL field at every hop to prevent persistent forwarding loops. In the campus network lab, students capture a handover event when a laptop moves between two Wi-Fi access points in different buildings.
 #############
 Output:
-("entity"{tuple_delimiter}"Sam Rivera"{tuple_delimiter}"person"{tuple_delimiter}"Sam Rivera is a member of a team working on communicating with an unknown intelligence, showing a mix of awe and anxiety."){record_delimiter}
-("entity"{tuple_delimiter}"Alex"{tuple_delimiter}"person"{tuple_delimiter}"Alex is the leader of a team attempting first contact with an unknown intelligence, acknowledging the significance of their task."){record_delimiter}
-("entity"{tuple_delimiter}"Control"{tuple_delimiter}"concept"{tuple_delimiter}"Control refers to the ability to manage or govern, which is challenged by an intelligence that writes its own rules."){record_delimiter}
-("entity"{tuple_delimiter}"Intelligence"{tuple_delimiter}"concept"{tuple_delimiter}"Intelligence here refers to an unknown entity capable of writing its own rules and learning to communicate."){record_delimiter}
-("entity"{tuple_delimiter}"First Contact"{tuple_delimiter}"event"{tuple_delimiter}"First Contact is the potential initial communication between humanity and an unknown intelligence."){record_delimiter}
-("entity"{tuple_delimiter}"Humanity's Response"{tuple_delimiter}"event"{tuple_delimiter}"Humanity's Response is the collective action taken by Alex's team in response to a message from an unknown intelligence."){record_delimiter}
-("relationship"{tuple_delimiter}"Sam Rivera"{tuple_delimiter}"Intelligence"{tuple_delimiter}"Sam Rivera is directly involved in the process of learning to communicate with the unknown intelligence."{tuple_delimiter}9){record_delimiter}
-("relationship"{tuple_delimiter}"Alex"{tuple_delimiter}"First Contact"{tuple_delimiter}"Alex leads the team that might be making the First Contact with the unknown intelligence."{tuple_delimiter}10){record_delimiter}
-("relationship"{tuple_delimiter}"Alex"{tuple_delimiter}"Humanity's Response"{tuple_delimiter}"Alex and his team are the key figures in Humanity's Response to the unknown intelligence."{tuple_delimiter}8){record_delimiter}
-("relationship"{tuple_delimiter}"Control"{tuple_delimiter}"Intelligence"{tuple_delimiter}"The concept of Control is challenged by the Intelligence that writes its own rules."{tuple_delimiter}7){completion_delimiter}
+("entity"{tuple_delimiter}"OSPF"{tuple_delimiter}"term"{tuple_delimiter}"OSPF is a link-state routing protocol used inside an autonomous system."){record_delimiter}
+("entity"{tuple_delimiter}"Shortest-Path Routing"{tuple_delimiter}"procedure"{tuple_delimiter}"Shortest-Path Routing is the procedure of computing least-cost routes to all destinations."){record_delimiter}
+("entity"{tuple_delimiter}"Forwarding Table"{tuple_delimiter}"organization"{tuple_delimiter}"The Forwarding Table is a structured set of next-hop entries used by routers for packet forwarding decisions."){record_delimiter}
+("entity"{tuple_delimiter}"ARP"{tuple_delimiter}"term"{tuple_delimiter}"ARP maps IP addresses to MAC addresses on the local network segment."){record_delimiter}
+("entity"{tuple_delimiter}"TTL Decrement"{tuple_delimiter}"rule"{tuple_delimiter}"TTL Decrement is the per-hop rule that reduces a packet's lifetime counter to avoid endless looping."){record_delimiter}
+("entity"{tuple_delimiter}"Handover Between Access Points"{tuple_delimiter}"event"{tuple_delimiter}"Handover Between Access Points occurs when a mobile host switches attachment from one Wi-Fi AP to another."){record_delimiter}
+("entity"{tuple_delimiter}"Campus Building B"{tuple_delimiter}"location"{tuple_delimiter}"Campus Building B is one of the physical locations containing a wireless access point in the lab."){record_delimiter}
+("entity"{tuple_delimiter}"Loop Prevention by TTL"{tuple_delimiter}"fact"{tuple_delimiter}"TTL processing prevents packets from circulating forever in the presence of transient routing loops."){record_delimiter}
+("relationship"{tuple_delimiter}"OSPF"{tuple_delimiter}"Shortest-Path Routing"{tuple_delimiter}"OSPF uses shortest-path computation to derive routing entries."{tuple_delimiter}9){record_delimiter}
+("relationship"{tuple_delimiter}"Shortest-Path Routing"{tuple_delimiter}"Forwarding Table"{tuple_delimiter}"Computed paths are translated into forwarding-table next-hop entries."{tuple_delimiter}9){record_delimiter}
+("relationship"{tuple_delimiter}"ARP"{tuple_delimiter}"Forwarding Table"{tuple_delimiter}"ARP resolution supports link-layer delivery for selected forwarding decisions on local links."{tuple_delimiter}7){record_delimiter}
+("relationship"{tuple_delimiter}"TTL Decrement"{tuple_delimiter}"Loop Prevention by TTL"{tuple_delimiter}"Applying TTL decrement at each hop yields the observed loop-prevention effect."{tuple_delimiter}9){completion_delimiter}
 #############################
 -Real Data-
 ######################
@@ -315,59 +306,49 @@ Format each entity as ("entity"{tuple_delimiter}<entity_name>{tuple_delimiter}<e
 ######################
 Example 1:
 
-Entity_types: [person, technology, mission, organization, location]
+Entity_types: [concept, term, fact, rule, procedure, example, organization, event, location]
 Text:
-while Alex clenched his jaw, the buzz of frustration dull against the backdrop of Taylor's authoritarian certainty. It was this competitive undercurrent that kept him alert, the sense that his and Jordan's shared commitment to discovery was an unspoken rebellion against Cruz's narrowing vision of control and order.
-
-Then Taylor did something unexpected. They paused beside Jordan and, for a moment, observed the device with something akin to reverence. “If this tech can be understood..." Taylor said, their voice quieter, "It could change the game for us. For all of us.”
-
-The underlying dismissal earlier seemed to falter, replaced by a glimpse of reluctant respect for the gravity of what lay in their hands. Jordan looked up, and for a fleeting heartbeat, their eyes locked with Taylor's, a wordless clash of wills softening into an uneasy truce.
-
-It was a small transformation, barely perceptible, but one that Alex noted with an inward nod. They had all been brought here by different paths
+When a student opens a web page, the browser first asks DNS to translate www.example.edu into an IP address. The recursive resolver returns the answer, and then the client performs a TCP three-way handshake with the web server. After the connection is established, the browser sends an HTTP GET request and receives the HTML response. In the same chapter lab, students measure round-trip time and observe that a cached DNS response reduces startup delay.
 ################
 Output:
-("entity"{tuple_delimiter}"Alex"{tuple_delimiter}"person"{tuple_delimiter}"Alex is a character who experiences frustration and is observant of the dynamics among other characters."){record_delimiter}
-("entity"{tuple_delimiter}"Taylor"{tuple_delimiter}"person"{tuple_delimiter}"Taylor is portrayed with authoritarian certainty and shows a moment of reverence towards a device, indicating a change in perspective."){record_delimiter}
-("entity"{tuple_delimiter}"Jordan"{tuple_delimiter}"person"{tuple_delimiter}"Jordan shares a commitment to discovery and has a significant interaction with Taylor regarding a device."){record_delimiter}
-("entity"{tuple_delimiter}"Cruz"{tuple_delimiter}"person"{tuple_delimiter}"Cruz is associated with a vision of control and order, influencing the dynamics among other characters."){record_delimiter}
-("entity"{tuple_delimiter}"The Device"{tuple_delimiter}"technology"{tuple_delimiter}"The Device is central to the story, with potential game-changing implications, and is revered by Taylor."){record_delimiter}
+("entity"{tuple_delimiter}"Application Layer"{tuple_delimiter}"concept"{tuple_delimiter}"The Application Layer provides network services directly to user applications such as browsers and mail clients."){record_delimiter}
+("entity"{tuple_delimiter}"DNS"{tuple_delimiter}"term"{tuple_delimiter}"DNS is the naming system that maps host names to IP addresses before end-to-end communication starts."){record_delimiter}
+("entity"{tuple_delimiter}"TCP Three-Way Handshake"{tuple_delimiter}"procedure"{tuple_delimiter}"The TCP Three-Way Handshake establishes a reliable transport connection before application data is exchanged."){record_delimiter}
+("entity"{tuple_delimiter}"HTTP GET"{tuple_delimiter}"example"{tuple_delimiter}"HTTP GET is an example request method used by a client to retrieve a web resource from a server."){record_delimiter}
+("entity"{tuple_delimiter}"Round-Trip Time"{tuple_delimiter}"fact"{tuple_delimiter}"Round-Trip Time is an observed delay metric measured between sending a request and receiving its response."){record_delimiter}
+("entity"{tuple_delimiter}"Recursive Resolver"{tuple_delimiter}"organization"{tuple_delimiter}"The Recursive Resolver is the network service component that queries DNS records on behalf of clients."){record_delimiter}
+("entity"{tuple_delimiter}"Page Load"{tuple_delimiter}"event"{tuple_delimiter}"Page Load is the end-user event that completes after name resolution, connection setup, and object retrieval."){record_delimiter}
 #############################
 Example 2:
 
-Entity_types: [person, technology, mission, organization, location]
+Entity_types: [concept, term, fact, rule, procedure, example, event]
 Text:
-They were no longer mere operatives; they had become guardians of a threshold, keepers of a message from a realm beyond stars and stripes. This elevation in their mission could not be shackled by regulations and established protocols—it demanded a new perspective, a new resolve.
-
-Tension threaded through the dialogue of beeps and static as communications with Washington buzzed in the background. The team stood, a portentous air enveloping them. It was clear that the decisions they made in the ensuing hours could redefine humanity's place in the cosmos or condemn them to ignorance and potential peril.
-
-Their connection to the stars solidified, the group moved to address the crystallizing warning, shifting from passive recipients to active participants. Mercer's latter instincts gained precedence— the team's mandate had evolved, no longer solely to observe and report but to interact and prepare. A metamorphosis had begun, and Operation: Dulce hummed with the newfound frequency of their daring, a tone set not by the earthly
+In transport-layer experiments, TCP congestion control begins with Slow Start, where cwnd grows quickly after each ACK. When packet loss is detected by triple duplicate ACKs, the sender performs fast retransmit and enters congestion avoidance. The AIMD rule increases cwnd linearly during stable periods and cuts it after loss. Students compare this behavior with a fixed-rate UDP flow and record throughput changes over time.
 #############
 Output:
-("entity"{tuple_delimiter}"Washington"{tuple_delimiter}"location"{tuple_delimiter}"Washington is a location where communications are being received, indicating its importance in the decision-making process."){record_delimiter}
-("entity"{tuple_delimiter}"Operation: Dulce"{tuple_delimiter}"mission"{tuple_delimiter}"Operation: Dulce is described as a mission that has evolved to interact and prepare, indicating a significant shift in objectives and activities."){record_delimiter}
-("entity"{tuple_delimiter}"The team"{tuple_delimiter}"organization"{tuple_delimiter}"The team is portrayed as a group of individuals who have transitioned from passive observers to active participants in a mission, showing a dynamic change in their role."){record_delimiter}
+("entity"{tuple_delimiter}"Congestion Control"{tuple_delimiter}"concept"{tuple_delimiter}"Congestion Control is the transport-layer mechanism that adapts sending rate to network conditions."){record_delimiter}
+("entity"{tuple_delimiter}"CWND"{tuple_delimiter}"term"{tuple_delimiter}"CWND is the congestion window variable that limits the amount of unacknowledged data in flight."){record_delimiter}
+("entity"{tuple_delimiter}"Slow Start"{tuple_delimiter}"procedure"{tuple_delimiter}"Slow Start is a startup procedure that rapidly increases CWND when ACKs are received."){record_delimiter}
+("entity"{tuple_delimiter}"AIMD"{tuple_delimiter}"rule"{tuple_delimiter}"AIMD is the additive-increase, multiplicative-decrease rule applied during congestion avoidance."){record_delimiter}
+("entity"{tuple_delimiter}"Triple Duplicate ACK"{tuple_delimiter}"event"{tuple_delimiter}"Triple Duplicate ACK is the event commonly used to infer packet loss without waiting for timeout."){record_delimiter}
+("entity"{tuple_delimiter}"UDP Constant-Rate Flow"{tuple_delimiter}"example"{tuple_delimiter}"UDP Constant-Rate Flow is an example baseline that does not perform TCP-style congestion control."){record_delimiter}
+("entity"{tuple_delimiter}"Throughput Drop After Loss"{tuple_delimiter}"fact"{tuple_delimiter}"Throughput typically drops after detected loss because the sender reduces its effective sending window."){record_delimiter}
 #############################
 Example 3:
 
-Entity_types: [person, role, technology, organization, event, location, concept]
+Entity_types: [concept, term, fact, rule, procedure, organization, event, location]
 Text:
-their voice slicing through the buzz of activity. "Control may be an illusion when facing an intelligence that literally writes its own rules," they stated stoically, casting a watchful eye over the flurry of data.
-
-"It's like it's learning to communicate," offered Sam Rivera from a nearby interface, their youthful energy boding a mix of awe and anxiety. "This gives talking to strangers' a whole new meaning."
-
-Alex surveyed his team—each face a study in concentration, determination, and not a small measure of trepidation. "This might well be our first contact," he acknowledged, "And we need to be ready for whatever answers back."
-
-Together, they stood on the edge of the unknown, forging humanity's response to a message from the heavens. The ensuing silence was palpable—a collective introspection about their role in this grand cosmic play, one that could rewrite human history.
-
-The encrypted dialogue continued to unfold, its intricate patterns showing an almost uncanny anticipation
+In the network-layer chapter, OSPF runs Dijkstra's algorithm to compute shortest paths and installs next-hop entries in each forwarding table. Before sending an Ethernet frame on a LAN, a host uses ARP to resolve the destination MAC address. Routers decrement the TTL field at every hop to prevent persistent forwarding loops. In the campus network lab, students capture a handover event when a laptop moves between two Wi-Fi access points in different buildings.
 #############
 Output:
-("entity"{tuple_delimiter}"Sam Rivera"{tuple_delimiter}"person"{tuple_delimiter}"Sam Rivera is a member of a team working on communicating with an unknown intelligence, showing a mix of awe and anxiety."){record_delimiter}
-("entity"{tuple_delimiter}"Alex"{tuple_delimiter}"person"{tuple_delimiter}"Alex is the leader of a team attempting first contact with an unknown intelligence, acknowledging the significance of their task."){record_delimiter}
-("entity"{tuple_delimiter}"Control"{tuple_delimiter}"concept"{tuple_delimiter}"Control refers to the ability to manage or govern, which is challenged by an intelligence that writes its own rules."){record_delimiter}
-("entity"{tuple_delimiter}"Intelligence"{tuple_delimiter}"concept"{tuple_delimiter}"Intelligence here refers to an unknown entity capable of writing its own rules and learning to communicate."){record_delimiter}
-("entity"{tuple_delimiter}"First Contact"{tuple_delimiter}"event"{tuple_delimiter}"First Contact is the potential initial communication between humanity and an unknown intelligence."){record_delimiter}
-("entity"{tuple_delimiter}"Humanity's Response"{tuple_delimiter}"event"{tuple_delimiter}"Humanity's Response is the collective action taken by Alex's team in response to a message from an unknown intelligence."){record_delimiter}
+("entity"{tuple_delimiter}"OSPF"{tuple_delimiter}"term"{tuple_delimiter}"OSPF is a link-state routing protocol used inside an autonomous system."){record_delimiter}
+("entity"{tuple_delimiter}"Shortest-Path Routing"{tuple_delimiter}"procedure"{tuple_delimiter}"Shortest-Path Routing is the procedure of computing least-cost routes to all destinations."){record_delimiter}
+("entity"{tuple_delimiter}"Forwarding Table"{tuple_delimiter}"organization"{tuple_delimiter}"The Forwarding Table is a structured set of next-hop entries used by routers for packet forwarding decisions."){record_delimiter}
+("entity"{tuple_delimiter}"ARP"{tuple_delimiter}"term"{tuple_delimiter}"ARP maps IP addresses to MAC addresses on the local network segment."){record_delimiter}
+("entity"{tuple_delimiter}"TTL Decrement"{tuple_delimiter}"rule"{tuple_delimiter}"TTL Decrement is the per-hop rule that reduces a packet's lifetime counter to avoid endless looping."){record_delimiter}
+("entity"{tuple_delimiter}"Handover Between Access Points"{tuple_delimiter}"event"{tuple_delimiter}"Handover Between Access Points occurs when a mobile host switches attachment from one Wi-Fi AP to another."){record_delimiter}
+("entity"{tuple_delimiter}"Campus Building B"{tuple_delimiter}"location"{tuple_delimiter}"Campus Building B is one of the physical locations containing a wireless access point in the lab."){record_delimiter}
+("entity"{tuple_delimiter}"Loop Prevention by TTL"{tuple_delimiter}"fact"{tuple_delimiter}"TTL processing prevents packets from circulating forever in the presence of transient routing loops."){record_delimiter}
 #############################
 -Real Data-
 ######################
@@ -401,56 +382,39 @@ For each pair of related entities, extract the following information:
 ######################
 Example 1:
 
-Entities: ["Alex", "Taylor", "Jordan", "Cruz", "The Device"]
+Entities: ["DNS", "Recursive Resolver", "TCP Three-Way Handshake", "HTTP GET", "Round-Trip Time", "Page Load"]
 Text:
-while Alex clenched his jaw, the buzz of frustration dull against the backdrop of Taylor's authoritarian certainty. It was this competitive undercurrent that kept him alert, the sense that his and Jordan's shared commitment to discovery was an unspoken rebellion against Cruz's narrowing vision of control and order.
-
-Then Taylor did something unexpected. They paused beside Jordan and, for a moment, observed the device with something akin to reverence. “If this tech can be understood..." Taylor said, their voice quieter, "It could change the game for us. For all of us.”
-
-The underlying dismissal earlier seemed to falter, replaced by a glimpse of reluctant respect for the gravity of what lay in their hands. Jordan looked up, and for a fleeting heartbeat, their eyes locked with Taylor's, a wordless clash of wills softening into an uneasy truce.
-
-It was a small transformation, barely perceptible, but one that Alex noted with an inward nod. They had all been brought here by different paths
+When a student opens a web page, the browser first asks DNS to translate www.example.edu into an IP address. The recursive resolver returns the answer, and then the client performs a TCP three-way handshake with the web server. After the connection is established, the browser sends an HTTP GET request and receives the HTML response. In the same chapter lab, students measure round-trip time and observe that a cached DNS response reduces startup delay.
 ################
 Output:
-("relationship"{tuple_delimiter}"Alex"{tuple_delimiter}"Taylor"{tuple_delimiter}"Alex is affected by Taylor's authoritarian certainty and observes changes in Taylor's attitude towards the device."{tuple_delimiter}7){record_delimiter}
-("relationship"{tuple_delimiter}"Alex"{tuple_delimiter}"Jordan"{tuple_delimiter}"Alex and Jordan share a commitment to discovery, which contrasts with Cruz's vision."{tuple_delimiter}6){record_delimiter}
-("relationship"{tuple_delimiter}"Taylor"{tuple_delimiter}"Jordan"{tuple_delimiter}"Taylor and Jordan interact directly regarding the device, leading to a moment of mutual respect and an uneasy truce."{tuple_delimiter}8){record_delimiter}
-("relationship"{tuple_delimiter}"Jordan"{tuple_delimiter}"Cruz"{tuple_delimiter}"Jordan's commitment to discovery is in rebellion against Cruz's vision of control and order."{tuple_delimiter}5){record_delimiter}
-("relationship"{tuple_delimiter}"Taylor"{tuple_delimiter}"The Device"{tuple_delimiter}"Taylor shows reverence towards the device, indicating its importance and potential impact."{tuple_delimiter}9){completion_delimiter}
+("relationship"{tuple_delimiter}"DNS"{tuple_delimiter}"Recursive Resolver"{tuple_delimiter}"The resolver performs DNS lookups and returns the IP address required by the client."{tuple_delimiter}9){record_delimiter}
+("relationship"{tuple_delimiter}"TCP Three-Way Handshake"{tuple_delimiter}"HTTP GET"{tuple_delimiter}"The HTTP GET request is sent after the transport connection is established by the handshake."{tuple_delimiter}9){record_delimiter}
+("relationship"{tuple_delimiter}"HTTP GET"{tuple_delimiter}"Page Load"{tuple_delimiter}"Fetching HTML with HTTP GET directly contributes to successful page loading."{tuple_delimiter}8){record_delimiter}
+("relationship"{tuple_delimiter}"Round-Trip Time"{tuple_delimiter}"Page Load"{tuple_delimiter}"Higher round-trip time increases startup delay and affects observed page load performance."{tuple_delimiter}8){completion_delimiter}
 #############################
 Example 2:
 
-Entities: ["Washington", "Operation: Dulce", "The team"]
+Entities: ["Congestion Control", "CWND", "Slow Start", "AIMD", "Triple Duplicate ACK", "Throughput Drop After Loss"]
 Text:
-They were no longer mere operatives; they had become guardians of a threshold, keepers of a message from a realm beyond stars and stripes. This elevation in their mission could not be shackled by regulations and established protocols—it demanded a new perspective, a new resolve.
-
-Tension threaded through the dialogue of beeps and static as communications with Washington buzzed in the background. The team stood, a portentous air enveloping them. It was clear that the decisions they made in the ensuing hours could redefine humanity's place in the cosmos or condemn them to ignorance and potential peril.
-
-Their connection to the stars solidified, the group moved to address the crystallizing warning, shifting from passive recipients to active participants. Mercer's latter instincts gained precedence— the team's mandate had evolved, no longer solely to observe and report but to interact and prepare. A metamorphosis had begun, and Operation: Dulce hummed with the newfound frequency of their daring, a tone set not by the earthly
+In transport-layer experiments, TCP congestion control begins with Slow Start, where cwnd grows quickly after each ACK. When packet loss is detected by triple duplicate ACKs, the sender performs fast retransmit and enters congestion avoidance. The AIMD rule increases cwnd linearly during stable periods and cuts it after loss. Students compare this behavior with a fixed-rate UDP flow and record throughput changes over time.
 #############
 Output:
-("relationship"{tuple_delimiter}"The team"{tuple_delimiter}"Washington"{tuple_delimiter}"The team receives communications from Washington, which influences their decision-making process."{tuple_delimiter}7){record_delimiter}
-("relationship"{tuple_delimiter}"The team"{tuple_delimiter}"Operation: Dulce"{tuple_delimiter}"The team is directly involved in Operation: Dulce, executing its evolved objectives and activities."{tuple_delimiter}9){completion_delimiter}
+("relationship"{tuple_delimiter}"Slow Start"{tuple_delimiter}"CWND"{tuple_delimiter}"Slow Start increases CWND quickly at connection startup."{tuple_delimiter}9){record_delimiter}
+("relationship"{tuple_delimiter}"Triple Duplicate ACK"{tuple_delimiter}"AIMD"{tuple_delimiter}"Loss inferred by triple duplicate ACK triggers multiplicative decrease under AIMD behavior."{tuple_delimiter}8){record_delimiter}
+("relationship"{tuple_delimiter}"AIMD"{tuple_delimiter}"Congestion Control"{tuple_delimiter}"AIMD is a core rule used to implement transport-layer congestion control."{tuple_delimiter}9){record_delimiter}
+("relationship"{tuple_delimiter}"Triple Duplicate ACK"{tuple_delimiter}"Throughput Drop After Loss"{tuple_delimiter}"Detected loss events correlate with temporary throughput drops in measurements."{tuple_delimiter}8){completion_delimiter}
 #############################
 Example 3:
 
-Entity_types: ["Sam Rivera", "Alex", "Control", "Intelligence", "First Contact", "Humanity's Response"]
+Entities: ["OSPF", "Shortest-Path Routing", "Forwarding Table", "ARP", "TTL Decrement", "Loop Prevention by TTL"]
 Text:
-their voice slicing through the buzz of activity. "Control may be an illusion when facing an intelligence that literally writes its own rules," they stated stoically, casting a watchful eye over the flurry of data.
-
-"It's like it's learning to communicate," offered Sam Rivera from a nearby interface, their youthful energy boding a mix of awe and anxiety. "This gives talking to strangers' a whole new meaning."
-
-Alex surveyed his team—each face a study in concentration, determination, and not a small measure of trepidation. "This might well be our first contact," he acknowledged, "And we need to be ready for whatever answers back."
-
-Together, they stood on the edge of the unknown, forging humanity's response to a message from the heavens. The ensuing silence was palpable—a collective introspection about their role in this grand cosmic play, one that could rewrite human history.
-
-The encrypted dialogue continued to unfold, its intricate patterns showing an almost uncanny anticipation
+In the network-layer chapter, OSPF runs Dijkstra's algorithm to compute shortest paths and installs next-hop entries in each forwarding table. Before sending an Ethernet frame on a LAN, a host uses ARP to resolve the destination MAC address. Routers decrement the TTL field at every hop to prevent persistent forwarding loops. In the campus network lab, students capture a handover event when a laptop moves between two Wi-Fi access points in different buildings.
 #############
 Output:
-("relationship"{tuple_delimiter}"Sam Rivera"{tuple_delimiter}"Intelligence"{tuple_delimiter}"Sam Rivera is directly involved in the process of learning to communicate with the unknown intelligence."{tuple_delimiter}9){record_delimiter}
-("relationship"{tuple_delimiter}"Alex"{tuple_delimiter}"First Contact"{tuple_delimiter}"Alex leads the team that might be making the First Contact with the unknown intelligence."{tuple_delimiter}10){record_delimiter}
-("relationship"{tuple_delimiter}"Alex"{tuple_delimiter}"Humanity's Response"{tuple_delimiter}"Alex and his team are the key figures in Humanity's Response to the unknown intelligence."{tuple_delimiter}8){record_delimiter}
-("relationship"{tuple_delimiter}"Control"{tuple_delimiter}"Intelligence"{tuple_delimiter}"The concept of Control is challenged by the Intelligence that writes its own rules."{tuple_delimiter}7){completion_delimiter}
+("relationship"{tuple_delimiter}"OSPF"{tuple_delimiter}"Shortest-Path Routing"{tuple_delimiter}"OSPF uses shortest-path computation to derive routing entries."{tuple_delimiter}9){record_delimiter}
+("relationship"{tuple_delimiter}"Shortest-Path Routing"{tuple_delimiter}"Forwarding Table"{tuple_delimiter}"Computed paths are translated into forwarding-table next-hop entries."{tuple_delimiter}9){record_delimiter}
+("relationship"{tuple_delimiter}"ARP"{tuple_delimiter}"Forwarding Table"{tuple_delimiter}"ARP resolution supports link-layer delivery for selected forwarding decisions on local links."{tuple_delimiter}7){record_delimiter}
+("relationship"{tuple_delimiter}"TTL Decrement"{tuple_delimiter}"Loop Prevention by TTL"{tuple_delimiter}"Applying TTL decrement at each hop yields the observed loop-prevention effect."{tuple_delimiter}9){completion_delimiter}
 #############################
 -Real Data-
 ######################
@@ -539,8 +503,8 @@ Entity description list: {entity_description_list}
 Output:
 """
 # TYPE的定义
-PROMPTS["DEFAULT_ENTITY_TYPES"] = ["organization", "person", "geo", "event"]
-PROMPTS["META_ENTITY_TYPES"] = ["organization", "person", "location", "event", "product", "technology", "industry", "mathematics", "social sciences"]
+PROMPTS["DEFAULT_ENTITY_TYPES"] = ["concept", "term", "fact", "rule", "procedure", "example", "person", "organization", "event", "location"]
+PROMPTS["META_ENTITY_TYPES"] = ["topic", "principle", "framework", "viewpoint", "application_pattern"]
 PROMPTS["DEFAULT_TUPLE_DELIMITER"] = "<|>"
 PROMPTS["DEFAULT_RECORD_DELIMITER"] = "##"
 PROMPTS["DEFAULT_COMPLETION_DELIMITER"] = "<|COMPLETE|>"

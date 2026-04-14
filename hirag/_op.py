@@ -118,21 +118,160 @@ def get_chunks(new_docs, chunk_func=chunking_by_token_size, **chunk_func_params)
     inserting_chunks = {}
 
     new_docs_list = list(new_docs.items())
-    docs = [new_doc[1]["content"] for new_doc in new_docs_list]
-    doc_keys = [new_doc[0] for new_doc in new_docs_list]
-
     ENCODER = tiktoken.encoding_for_model("gpt-4o")
-    tokens = ENCODER.encode_batch(docs, num_threads=16)
-    chunks = chunk_func(
-        tokens, doc_keys=doc_keys, tiktoken_model=ENCODER, **chunk_func_params
-    )
 
-    for chunk in chunks:
-        inserting_chunks.update(
-            {compute_mdhash_id(chunk["content"], prefix="chunk-"): chunk}
+    for doc_key, doc_value in new_docs_list:
+        doc_content = doc_value["content"]
+        structured_chunks = _extract_leaf_chunks_from_structured_doc(
+            doc_key=doc_key,
+            content=doc_content,
+            tiktoken_model=ENCODER,
+            overlap_token_size=chunk_func_params.get("overlap_token_size", 128),
+            max_token_size=chunk_func_params.get("max_token_size", 1024),
         )
+        if structured_chunks is not None:
+            inserting_chunks.update(structured_chunks)
+            continue
+
+        tokens = ENCODER.encode_batch([doc_content], num_threads=16)
+        chunks = chunk_func(
+            tokens,
+            doc_keys=[doc_key],
+            tiktoken_model=ENCODER,
+            **chunk_func_params,
+        )
+        for chunk in chunks:
+            inserting_chunks.update(
+                {compute_mdhash_id(chunk["content"], prefix="chunk-"): chunk}
+            )
 
     return inserting_chunks
+
+
+def _extract_leaf_chunks_from_structured_doc(
+    doc_key: str,
+    content: str,
+    tiktoken_model: tiktoken.Encoding,
+    overlap_token_size: int = 128,
+    max_token_size: int = 1024,
+) -> Union[dict[str, TextChunkSchema], None]:
+    """Parse a structured JSON document and create chunks from leaf-node `text` fields.
+
+    The expected schema is similar to:
+    {
+      "structure": [
+        {"title": ..., "start_index": ..., "end_index": ..., "summary": ..., "text": ...},
+        ...
+      ]
+    }
+    """
+    try:
+        parsed = json.loads(content)
+    except (json.JSONDecodeError, TypeError):
+        return None
+
+    structure = parsed.get("structure") if isinstance(parsed, dict) else None
+    if not isinstance(structure, list) or not structure:
+        return None
+
+    nodes = []
+    for i, raw_node in enumerate(structure):
+        if not isinstance(raw_node, dict):
+            continue
+        title = raw_node.get("title")
+        text = raw_node.get("text")
+        summary = raw_node.get("summary")
+        start_index = raw_node.get("start_index")
+        end_index = raw_node.get("end_index")
+        if not isinstance(title, str) or not title.strip():
+            continue
+        if not isinstance(start_index, int) or not isinstance(end_index, int):
+            continue
+        nodes.append(
+            {
+                "idx": i,
+                "title": title.strip(),
+                "text": text.strip() if isinstance(text, str) else "",
+                "summary": summary.strip() if isinstance(summary, str) else "",
+                "start": start_index,
+                "end": end_index,
+                "has_nodes_field": "nodes" in raw_node,
+            }
+        )
+
+    if not nodes:
+        return None
+
+    # Build parent links using minimal interval containment.
+    parent_map: dict[int, Union[int, None]] = {node["idx"]: None for node in nodes}
+    nodes_by_idx = {node["idx"]: node for node in nodes}
+    for node in nodes:
+        candidates = []
+        for candidate in nodes:
+            if candidate["idx"] == node["idx"]:
+                continue
+            if (
+                candidate["start"] <= node["start"]
+                and candidate["end"] >= node["end"]
+                and (candidate["end"] - candidate["start"]) > (node["end"] - node["start"])
+            ):
+                candidates.append(candidate)
+        if candidates:
+            parent = min(candidates, key=lambda x: (x["end"] - x["start"], x["start"]))
+            parent_map[node["idx"]] = parent["idx"]
+
+    # Rule: nodes without `nodes` field are treated as leaf nodes.
+    leaf_nodes = [n for n in nodes if n["text"] and not n["has_nodes_field"]]
+    if not leaf_nodes:
+        return None
+
+    chunks: dict[str, TextChunkSchema] = {}
+    global_chunk_order = 0
+    for leaf in leaf_nodes:
+        path_titles = []
+        path_summaries = []
+        cursor = leaf["idx"]
+        while cursor is not None and cursor in nodes_by_idx:
+            path_titles.append(nodes_by_idx[cursor]["title"])
+            path_summaries.append(nodes_by_idx[cursor]["summary"])
+            cursor = parent_map.get(cursor)
+        path_titles = list(reversed(path_titles))
+        path_summaries = list(reversed(path_summaries))
+
+        leaf_tokens = tiktoken_model.encode(leaf["text"])
+        split_stride = max(1, max_token_size - overlap_token_size)
+        if len(leaf_tokens) <= max_token_size:
+            sub_chunks = [leaf["text"]]
+        else:
+            sub_chunks = []
+            for start in range(0, len(leaf_tokens), split_stride):
+                sub_tokens = leaf_tokens[start : start + max_token_size]
+                sub_text = tiktoken_model.decode(sub_tokens).strip()
+                if sub_text:
+                    sub_chunks.append(sub_text)
+
+        for sub_index, sub_text in enumerate(sub_chunks):
+            chunk_id = compute_mdhash_id(
+                f"{doc_key}|{leaf['idx']}|{leaf['title']}|{leaf['start']}|{leaf['end']}|{sub_index}",
+                prefix="chunk-",
+            )
+            chunks[chunk_id] = {
+                "tokens": len(tiktoken_model.encode(sub_text)),
+                "content": sub_text,
+                "chunk_order_index": global_chunk_order,
+                "full_doc_id": doc_key,
+                "structure_leaf_title": leaf["title"],
+                "structure_path_titles": path_titles,
+                "structure_path_summaries": path_summaries,
+                "structure_leaf_subchunk_index": sub_index,
+                "structure_leaf_subchunk_total": len(sub_chunks),
+            }
+            global_chunk_order += 1
+
+    logger.info(
+        f"Structured doc detected for {doc_key}: extracted {len(chunks)} leaf chunks from JSON structure"
+    )
+    return chunks
 
 
 async def _handle_entity_relation_summary(
@@ -222,6 +361,7 @@ async def _merge_nodes_then_upsert(
     already_entitiy_types = []
     already_source_ids = []
     already_description = []
+    already_embeddings = []
 
     already_node = await knwoledge_graph_inst.get_node(entity_name)
     if already_node is not None:                                            # already exist
@@ -230,6 +370,8 @@ async def _merge_nodes_then_upsert(
             split_string_by_multi_markers(already_node["source_id"], [GRAPH_FIELD_SEP])
         )
         already_description.append(already_node["description"])
+        if "embedding" in already_node and already_node["embedding"]:
+            already_embeddings.append(already_node["embedding"])
 
     entity_type = sorted(
         Counter(
@@ -247,11 +389,26 @@ async def _merge_nodes_then_upsert(
     description = await _handle_entity_relation_summary(
         entity_name, description, global_config
     )
+
+    embedding = None
+    for dp in reversed(nodes_data):
+        if "embedding" in dp and dp["embedding"] is not None:
+            embedding = dp["embedding"]
+            break
+    if embedding is None and already_embeddings:
+        embedding = already_embeddings[-1]
+
     node_data = dict(
         entity_type=entity_type,
         description=description,
         source_id=source_id,
     )
+    if embedding is not None:
+        if isinstance(embedding, str):
+            node_data["embedding"] = embedding
+        else:
+            node_data["embedding"] = json.dumps([float(v) for v in embedding])
+
     await knwoledge_graph_inst.upsert_node(
         entity_name,
         node_data=node_data,
@@ -573,6 +730,95 @@ async def extract_hierarchical_entities(
     for cluster_layer in hierarchical_clustered_relations:
         for item in cluster_layer:
             maybe_edges[tuple(sorted((item["src_id"], item["tgt_id"])))].extend([item])
+
+    # ---------- append structure graph (leaf section -> parent section and entity -> leaf section)
+    structure_nodes: dict[str, dict] = {}
+    structure_source_ids: dict[str, set[str]] = defaultdict(set)
+    structure_parent_edges: defaultdict[tuple[str, str], list[dict]] = defaultdict(list)
+    entity_structure_edges: defaultdict[tuple[str, str], list[dict]] = defaultdict(list)
+
+    for (chunk_key, chunk_dp), extraction_result in zip(ordered_chunks, entity_results):
+        path_titles = chunk_dp.get("structure_path_titles")
+        path_summaries = chunk_dp.get("structure_path_summaries")
+        leaf_title = chunk_dp.get("structure_leaf_title")
+
+        if not isinstance(path_titles, list) or not path_titles:
+            continue
+
+        if not isinstance(path_summaries, list):
+            path_summaries = [""] * len(path_titles)
+        if len(path_summaries) < len(path_titles):
+            path_summaries = path_summaries + [""] * (len(path_titles) - len(path_summaries))
+
+        for title, summary in zip(path_titles, path_summaries):
+            title_str = str(title).strip()
+            if not title_str:
+                continue
+            summary_str = str(summary).strip() if summary is not None else ""
+            structure_source_ids[title_str].add(chunk_key)
+            if title_str not in structure_nodes:
+                structure_nodes[title_str] = {
+                    "entity_name": title_str,
+                    "entity_type": "structure",
+                    "description": summary_str,
+                    "source_id": chunk_key,
+                }
+            elif not structure_nodes[title_str]["description"] and summary_str:
+                structure_nodes[title_str]["description"] = summary_str
+
+        for i in range(1, len(path_titles)):
+            parent_title = str(path_titles[i - 1]).strip()
+            child_title = str(path_titles[i]).strip()
+            if not parent_title or not child_title:
+                continue
+            structure_parent_edges[tuple(sorted((child_title, parent_title)))].append(
+                {
+                    "src_id": child_title,
+                    "tgt_id": parent_title,
+                    "weight": 10.0,
+                    "description": f"{child_title} is a subsection of {parent_title} in the document structure.",
+                    "source_id": chunk_key,
+                }
+            )
+
+        if isinstance(leaf_title, str) and leaf_title.strip():
+            for entity_name in extraction_result[0].keys():
+                entity_structure_edges[tuple(sorted((entity_name, leaf_title.strip())))].append(
+                    {
+                        "src_id": entity_name,
+                        "tgt_id": leaf_title.strip(),
+                        "weight": 8.0,
+                        "description": f"{entity_name} is extracted from leaf section {leaf_title.strip()}.",
+                        "source_id": chunk_key,
+                    }
+                )
+
+    # Embed structure nodes from summaries.
+    if structure_nodes and entity_vdb is not None:
+        structure_titles = list(structure_nodes.keys())
+        structure_texts = [
+            (structure_nodes[t]["description"] or t)
+            for t in structure_titles
+        ]
+        structure_embeddings = []
+        embeddings_batch_size = 64
+        for i in range(0, len(structure_texts), embeddings_batch_size):
+            batch = structure_texts[i : i + embeddings_batch_size]
+            emb_batch = await entity_vdb.embedding_func(batch)
+            structure_embeddings.extend(emb_batch)
+
+        for title, emb in zip(structure_titles, structure_embeddings):
+            structure_nodes[title]["embedding"] = emb
+
+    for title, node_data in structure_nodes.items():
+        node_data["source_id"] = GRAPH_FIELD_SEP.join(sorted(structure_source_ids[title]))
+        maybe_nodes[title].append(node_data)
+
+    for edge_key, edge_values in structure_parent_edges.items():
+        maybe_edges[edge_key].extend(edge_values)
+    for edge_key, edge_values in entity_structure_edges.items():
+        maybe_edges[edge_key].extend(edge_values)
+
     # store the nodes
     all_entities_data = await asyncio.gather(           
         *[
@@ -712,6 +958,94 @@ async def extract_entities(
         for k, v in m_edges.items():
             # it's undirected graph
             maybe_edges[tuple(sorted(k))].extend(v)
+
+    # ---------- append structure graph (leaf section -> parent section and entity -> leaf section)
+    structure_nodes: dict[str, dict] = {}
+    structure_source_ids: dict[str, set[str]] = defaultdict(set)
+    structure_parent_edges: defaultdict[tuple[str, str], list[dict]] = defaultdict(list)
+    entity_structure_edges: defaultdict[tuple[str, str], list[dict]] = defaultdict(list)
+
+    for (chunk_key, chunk_dp), extraction_result in zip(ordered_chunks, results):
+        path_titles = chunk_dp.get("structure_path_titles")
+        path_summaries = chunk_dp.get("structure_path_summaries")
+        leaf_title = chunk_dp.get("structure_leaf_title")
+
+        if not isinstance(path_titles, list) or not path_titles:
+            continue
+
+        if not isinstance(path_summaries, list):
+            path_summaries = [""] * len(path_titles)
+        if len(path_summaries) < len(path_titles):
+            path_summaries = path_summaries + [""] * (len(path_titles) - len(path_summaries))
+
+        for title, summary in zip(path_titles, path_summaries):
+            title_str = str(title).strip()
+            if not title_str:
+                continue
+            summary_str = str(summary).strip() if summary is not None else ""
+            structure_source_ids[title_str].add(chunk_key)
+            if title_str not in structure_nodes:
+                structure_nodes[title_str] = {
+                    "entity_name": title_str,
+                    "entity_type": "structure",
+                    "description": summary_str,
+                    "source_id": chunk_key,
+                }
+            elif not structure_nodes[title_str]["description"] and summary_str:
+                structure_nodes[title_str]["description"] = summary_str
+
+        for i in range(1, len(path_titles)):
+            parent_title = str(path_titles[i - 1]).strip()
+            child_title = str(path_titles[i]).strip()
+            if not parent_title or not child_title:
+                continue
+            structure_parent_edges[tuple(sorted((child_title, parent_title)))].append(
+                {
+                    "src_id": child_title,
+                    "tgt_id": parent_title,
+                    "weight": 10.0,
+                    "description": f"{child_title} is a subsection of {parent_title} in the document structure.",
+                    "source_id": chunk_key,
+                }
+            )
+
+        if isinstance(leaf_title, str) and leaf_title.strip():
+            for entity_name in extraction_result[0].keys():
+                entity_structure_edges[tuple(sorted((entity_name, leaf_title.strip())))].append(
+                    {
+                        "src_id": entity_name,
+                        "tgt_id": leaf_title.strip(),
+                        "weight": 8.0,
+                        "description": f"{entity_name} is extracted from leaf section {leaf_title.strip()}.",
+                        "source_id": chunk_key,
+                    }
+                )
+
+    if structure_nodes and entity_vdb is not None:
+        structure_titles = list(structure_nodes.keys())
+        structure_texts = [
+            (structure_nodes[t]["description"] or t)
+            for t in structure_titles
+        ]
+        structure_embeddings = []
+        embeddings_batch_size = 64
+        for i in range(0, len(structure_texts), embeddings_batch_size):
+            batch = structure_texts[i : i + embeddings_batch_size]
+            emb_batch = await entity_vdb.embedding_func(batch)
+            structure_embeddings.extend(emb_batch)
+
+        for title, emb in zip(structure_titles, structure_embeddings):
+            structure_nodes[title]["embedding"] = emb
+
+    for title, node_data in structure_nodes.items():
+        node_data["source_id"] = GRAPH_FIELD_SEP.join(sorted(structure_source_ids[title]))
+        maybe_nodes[title].append(node_data)
+
+    for edge_key, edge_values in structure_parent_edges.items():
+        maybe_edges[edge_key].extend(edge_values)
+    for edge_key, edge_values in entity_structure_edges.items():
+        maybe_edges[edge_key].extend(edge_values)
+
     all_entities_data = await asyncio.gather(           # store the nodes
         *[
             _merge_nodes_then_upsert(k, v, knwoledge_graph_inst, global_config)

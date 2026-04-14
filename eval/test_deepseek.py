@@ -123,7 +123,7 @@ if __name__ == "__main__":
         MAX_QUERIES = 130
     elif DATASET == "cs" or DATASET == "agriculture" or DATASET == "legal":
         MAX_QUERIES = 100
-    input_path = f"./datasets/{DATASET}/{DATASET}.jsonl"
+    input_path = f"./datasets/{DATASET}/{DATASET}_query.jsonl"
     output_path = f"./datasets/{DATASET}/{DATASET}_{args.mode}_result_deepseek_pro.jsonl"
     graph_func = HiRAG(
         working_dir=WORKING_DIR, 

@@ -8,14 +8,14 @@ openai:
 # GLM Configuration
 glm:
   model: "glm-4-plus"
-  api_key: "***"
+  api_key: "912cfad56cef4efeac14949f281ea96d.XxGWpIG9E8mHiPQ3"
   base_url: "https://open.bigmodel.cn/api/paas/v4"
   embedding_model: "embedding-3"
 
 # Deepseek Configuration
 deepseek:
   model: "deepseek-chat"
-  api_key: "***"
+  api_key: "sk-a58bc7729ed74897bdf4b36ab81ea4a3"
   base_url: "https://api.deepseek.com"
 
 # Model Parameters
@@ -26,7 +26,7 @@ model_params:
 
 # HiRAG Configuration
 hirag:
-  working_dir: "your_work_dir"
+  working_dir: "results"
   enable_llm_cache: false
   enable_hierachical_mode: true
   embedding_batch_num: 6
